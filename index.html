@@ -91,6 +91,17 @@
   input[type=search]{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;
     padding:8px 14px;font-family:var(--sans);font-size:14px;min-width:220px}
   input[type=search]:focus{outline:none;border-color:var(--accent)}
+  .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+  .folder{position:relative;text-align:right;background:var(--panel);border:1px solid var(--line);border-radius:4px 14px 14px 14px;
+    padding:18px 14px 12px;cursor:pointer;color:var(--ink);font-family:var(--sans);transition:.15s}
+  .folder::before{content:"";position:absolute;top:-7px;right:-1px;width:46%;height:8px;background:var(--panel);
+    border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0}
+  .folder:hover{border-color:var(--accent)}
+  .folder.on{background:var(--panel2);border-color:var(--accent)}
+  .folder.on::before{background:var(--panel2);border-color:var(--accent)}
+  .folder .fn{font-weight:600;font-size:14px;line-height:1.3}
+  .folder .fc{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:6px}
+  .folder.empty-f{opacity:.45}
   .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
   .item{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:.15s}
   .item:hover{border-color:var(--accent);transform:translateY(-2px)}
@@ -163,6 +174,7 @@
         <div class="chips" id="typeChips"></div>
       </div>
     </div>
+    <div class="folders" id="folders"></div>
     <div class="lib" id="library"></div>
   </section>
 
@@ -200,13 +212,13 @@ const FALLBACK = {
   tasks:[["הרמוניה","(דוגמה, אפשר למחוק) תרגיל הרמוניה 1","10/12/2026","לא התחלתי","",""]],
   links:[
     ["עבודה שלי","מוסיקה ומהפכה","עבודה מסכמת – מוסיקה ומהפכה","https://docs.google.com/document/d/1dpdb5AS1xk0Vahc6oSImbZKcgz8rTvwwUPFNSyzGM-0/edit",""],
-    ["מאמר","יצירתיות צלילית בחשמל","חוברת ארכיאולוגיה (הסיכום שלי: The Radio Harmonium 1925)","https://docs.google.com/document/d/1DLgGlQy77MtH5RPhrIu_tKkexA-T3CPEa2cAG9eFQ48/edit",""]
+    ["מאמר","יצירתיות צלילית בחשמל א'","חוברת ארכיאולוגיה (הסיכום שלי: The Radio Harmonium 1925)","https://docs.google.com/document/d/1DLgGlQy77MtH5RPhrIu_tKkexA-T3CPEa2cAG9eFQ48/edit",""]
   ]
 };
 
 /* ===== מצב ===== */
 let DATA = {schedule:[],tasks:[],links:[]};
-let taskFilter = "open", sem = null, typeFilter = "הכול", query = "";
+let taskFilter = "open", sem = null, typeFilter = "הכול", query = "", courseFilter = "הכול";
 
 /* ===== עזרים ===== */
 const $ = s => document.querySelector(s);
@@ -349,8 +361,15 @@ function renderSchedule(){
 function renderLibrary(){
   const types=["הכול",...new Set(DATA.links.map(l=>l.type))];
   $("#typeChips").innerHTML=types.map(t=>`<button class="chip ${t===typeFilter?'on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  // תיקיות: כל קורס מהמערכת + קורסים שמופיעים רק בקישורים
+  const courseOf=l=>(l.course||"").trim()||"כללי";
+  const courses=[...new Set([...DATA.schedule.map(c=>c.name.trim()),...DATA.links.map(courseOf)])];
+  const cnt=c=>DATA.links.filter(l=>courseOf(l)===c).length;
+  courses.sort((a,b)=>cnt(b)-cnt(a));
+  $("#folders").innerHTML=[`<button class="folder ${courseFilter==="הכול"?'on':''}" data-course="הכול"><div class="fn">כל התיקיות</div><div class="fc">${DATA.links.length} פריטים</div></button>`]
+    .concat(courses.map(c=>`<button class="folder ${c===courseFilter?'on':''} ${cnt(c)?'':'empty-f'}" data-course="${esc(c)}"><div class="fn">${esc(c)}</div><div class="fc">${cnt(c)} פריטים</div></button>`)).join("");
   const q=query.trim().toLowerCase();
-  const list=DATA.links.filter(l=>(typeFilter==="הכול"||l.type===typeFilter) &&
+  const list=DATA.links.filter(l=>(courseFilter==="הכול"||courseOf(l)===courseFilter) && (typeFilter==="הכול"||l.type===typeFilter) &&
     (!q || [l.title,l.course,l.notes,l.type].join(" ").toLowerCase().includes(q)));
   $("#libCount").textContent=`${DATA.links.length} פריטים`;
   if(!list.length){ $("#library").innerHTML=`<div class="empty">לא נמצא כלום. מוסיפים בלשונית "קישורים" בגיליון.</div>`; return; }
@@ -364,6 +383,7 @@ function renderLibrary(){
 
 /* ===== אירועים ===== */
 document.addEventListener("click",e=>{
+  const f=e.target.closest(".folder"); if(f){ courseFilter=f.dataset.course; renderLibrary(); return; }
   const b=e.target.closest(".chip"); if(!b) return;
   if(b.dataset.f){ taskFilter=b.dataset.f; b.parentNode.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); renderTasks(); }
   if(b.dataset.s){ sem=b.dataset.s; renderSchedule(); }
