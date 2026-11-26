@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>יומן לימודים · אביב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14130f; --panel:#1d1b16; --panel2:#25221c; --line:#38332a;
+    --ink:#efe8da; --muted:#9a917f; --accent:#e8b04a; --accent2:#7fc4a8;
+    --hot:#e86a4a; --warm:#e8b04a; --cool:#7fc4a8; --done:#5b5648;
+    --mono:'IBM Plex Mono',ui-monospace,monospace; --sans:'Heebo',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  body{min-height:100vh;
+    background-image:radial-gradient(circle at 85% -10%, rgba(232,176,74,.12), transparent 45%),
+                     radial-gradient(circle at -10% 110%, rgba(127,196,168,.10), transparent 40%)}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;
+    border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:28px}
+  h1{font-size:clamp(34px,6vw,60px);font-weight:800;margin:0;letter-spacing:-.02em;line-height:.95}
+  h1 span{color:var(--accent)}
+  .sub{font-family:var(--mono);color:var(--muted);font-size:13px;margin-top:10px}
+  .wave{display:flex;align-items:flex-end;gap:3px;height:38px}
+  .wave i{display:block;width:4px;background:var(--accent);border-radius:2px;opacity:.85;
+    animation:w 1.4s ease-in-out infinite}
+  @keyframes w{0%,100%{height:20%}50%{height:100%}}
+  .hdr-right{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+  .btn{font-family:var(--mono);font-size:13px;text-decoration:none;border:1px solid var(--line);
+    padding:8px 14px;border-radius:999px;background:var(--panel);transition:.15s;cursor:pointer;color:var(--ink)}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  .now{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:34px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+  .big{font-size:22px;font-weight:600}
+  .meta{color:var(--muted);font-size:14px;margin-top:4px}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hot);margin-inline-end:6px;
+    box-shadow:0 0 0 0 rgba(232,106,74,.7);animation:p 1.6s infinite}
+  @keyframes p{70%{box-shadow:0 0 0 10px rgba(232,106,74,0)}100%{box-shadow:0 0 0 0 rgba(232,106,74,0)}}
+
+  section{margin-bottom:44px}
+  .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
+  h2{margin:0;font-size:26px;font-weight:800}
+  h2 small{font-family:var(--mono);font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-family:var(--mono);font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#1a160d;font-weight:600}
+
+  /* deadlines */
+  .dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .task{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px 14px;
+    overflow:hidden;border-inline-start:5px solid var(--cool)}
+  .task.hot{border-inline-start-color:var(--hot)} .task.warm{border-inline-start-color:var(--warm)}
+  .task.late{border-inline-start-color:var(--hot);background:linear-gradient(90deg,var(--panel),rgba(232,106,74,.08))}
+  .task.done{opacity:.5;border-inline-start-color:var(--done)}
+  .count{font-family:var(--mono);font-size:34px;font-weight:600;line-height:1}
+  .count small{font-size:13px;color:var(--muted);margin-inline-start:4px}
+  .task .t{font-weight:600;font-size:17px;margin:10px 0 2px}
+  .task .c{color:var(--accent2);font-size:13px}
+  .task .d{font-family:var(--mono);color:var(--muted);font-size:12px;margin-top:8px;display:flex;justify-content:space-between;gap:8px}
+  .status{padding:2px 8px;border-radius:6px;background:var(--panel2);font-family:var(--mono);font-size:11px}
+  .task a.go{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:12px;color:var(--accent)}
+  .empty{color:var(--muted);font-family:var(--mono);font-size:14px;padding:24px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+
+  /* schedule */
+  .grid{display:grid;grid-template-columns:90px repeat(var(--days),1fr);gap:6px}
+  .gh{font-weight:800;text-align:center;padding:10px 4px;font-size:15px;border-radius:10px;background:var(--panel2)}
+  .gh.today{background:var(--accent);color:#1a160d}
+  .slot{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:center;
+    text-align:center;background:var(--panel);border-radius:10px;padding:6px}
+  .cell{display:flex;flex-direction:column;gap:6px}
+  .cls{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:84px;position:relative}
+  .cls .n{font-weight:600;font-size:15px;line-height:1.25}
+  .cls .l{font-size:13px;color:var(--muted);margin-top:4px}
+  .cls .r{font-family:var(--mono);font-size:11px;color:var(--accent2);margin-top:4px}
+  .cls .s{position:absolute;top:8px;left:10px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .cls.live{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot) inset}
+  .cls a{font-family:var(--mono);font-size:11px;color:var(--accent);display:inline-block;margin-top:4px}
+  .blank{min-height:84px;border-radius:10px;border:1px dashed #2a2720}
+
+  /* library */
+  .lib-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  input[type=search]{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;
+    padding:8px 14px;font-family:var(--sans);font-size:14px;min-width:220px}
+  input[type=search]:focus{outline:none;border-color:var(--accent)}
+  .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .item{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:.15s}
+  .item:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:6px;background:var(--panel2);color:var(--accent2)}
+  .tag.mine{color:var(--accent)}
+  .item .t{font-weight:600;margin:10px 0 4px;line-height:1.3}
+  .item .c{font-size:13px;color:var(--muted)}
+  .item .host{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:10px;direction:ltr;text-align:right}
+
+  .note{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;padding:10px 14px;margin-bottom:24px}
+  footer{font-family:var(--mono);font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+
+  @media (max-width:760px){
+    .grid{grid-template-columns:1fr}
+    .gh,.slot{display:none}
+    .grid .mob-day{display:block}
+    .cell:empty{display:none}
+    .cell{margin-bottom:2px;order:var(--o,0)}
+    .cell[data-day]::before{content:attr(data-label);font-family:var(--mono);font-size:11px;color:var(--muted)}
+    .blank{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="wave" aria-hidden="true" id="wave"></div>
+      <h1>יומן <span>לימודים</span></h1>
+      <div class="sub" id="today"></div>
+    </div>
+    <div class="hdr-right">
+      <a class="btn" id="editLink" target="_blank" rel="noopener">✎ עריכה בגיליון</a>
+      <button class="btn" onclick="load()">↻ רענון</button>
+    </div>
+  </header>
+
+  <div id="note"></div>
+
+  <div class="now" id="now"></div>
+
+  <section>
+    <div class="sec-head">
+      <h2>הגשות <small id="dlCount"></small></h2>
+      <div class="chips">
+        <button class="chip on" data-f="open">פתוחות</button>
+        <button class="chip" data-f="all">הכול</button>
+      </div>
+    </div>
+    <div class="dl" id="deadlines"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>מערכת שעות <small>שנה ב׳ · תשפ״ז</small></h2>
+      <div class="chips" id="semChips">
+        <button class="chip" data-s="א">סמסטר א׳</button>
+        <button class="chip" data-s="ב">סמסטר ב׳</button>
+      </div>
+    </div>
+    <div class="grid" id="schedule"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>מאמרים ועבודות <small id="libCount"></small></h2>
+      <div class="lib-tools">
+        <input type="search" id="q" placeholder="חיפוש…">
+        <div class="chips" id="typeChips"></div>
+      </div>
+    </div>
+    <div class="lib" id="library"></div>
+  </section>
+
+  <footer>הנתונים מגיעים מגיליון גוגל. מוסיפים שורה שם, ומרעננים כאן.</footer>
+</div>
+
+<script>
+/* ===== הגדרות ===== */
+const SHEET_ID = "1o1xXHz61kugJvwXMaDGuUivtg9hyVdeUviMsulIxpR0";
+// סמסטר ב׳ מתחיל בתאריך הזה (אפשר לשנות)
+const SEM_B_START = new Date(2027, 1, 21);
+
+const TABS = { schedule:"מערכת שעות", tasks:"מטלות", links:"קישורים" };
+const DAYS = ["א","ב","ג","ד","ה","ו"];
+const DAY_NAMES = {"א":"ראשון","ב":"שני","ג":"שלישי","ד":"רביעי","ה":"חמישי","ו":"שישי"};
+
+/* גיבוי: מה שיש בגיליון ברגע הבנייה, מוצג אם אין גישה לגיליון */
+const FALLBACK = {
+  schedule:[
+    ["ב","10:00","12:30","מועדון הקצב","יוגב פרייליכמן","מחשבי מוזיקה","א",""],
+    ["ב","10:00","12:30","קומפוזיציה","אור סיני","","ב",""],
+    ["ב","13:00","15:30","מקהלה","לילה מזל יינשין","מגזר","שנתי",""],
+    ["ב","16:00","18:00","תרגול מודולר","","חדר עריכה, חדר מיקס","א",""],
+    ["ב","16:00","18:30","אנסמבל מקאם","יוהנה ריטמולר","מקלט חזרות","ב",""],
+    ["ג","10:00","12:30","הרמוניה","אור סיני","מחשבי מוזיקה","שנתי",""],
+    ["ג","13:00","15:30","ראיה, שמיעה, פסקול והמרחב","אורי דרומר","ירושלאב","שנתי",""],
+    ["ג","16:00","18:30","קומפוזיציה","אור סיני","","א",""],
+    ["ד","10:00","12:30","אנסמבל אלקטרו-אקוסטי","שמיל פרנקל","אולפן","שנתי",""],
+    ["ד","13:00","15:30","יצירתיות צלילית בחשמל א'","ערן זקס ועמר גולדברג","מחשבי מוזיקה","שנתי",""],
+    ["ד","16:00","18:30","מעבדה אנלוגית","עמר גולדברג","ירושלאב","שנתי",""],
+    ["ה","10:00","12:30","מוסיקה ומהפכה ב'","ערן זקס","מחשבי מוזיקה","שנתי",""],
+    ["ה","13:00","15:30","אולפן ב' מתקדם","אבי אלבז","אולפן","שנתי",""],
+    ["ה","16:00","18:30","תרגול תאוריה ב'","דורין גל","מחשבי מוזיקה","שנתי",""]
+  ],
+  tasks:[["הרמוניה","(דוגמה, אפשר למחוק) תרגיל הרמוניה 1","10/12/2026","לא התחלתי","",""]],
+  links:[
+    ["עבודה שלי","מוסיקה ומהפכה","עבודה מסכמת – מוסיקה ומהפכה","https://docs.google.com/document/d/1dpdb5AS1xk0Vahc6oSImbZKcgz8rTvwwUPFNSyzGM-0/edit",""],
+    ["מאמר","יצירתיות צלילית בחשמל","חוברת ארכיאולוגיה (הסיכום שלי: The Radio Harmonium 1925)","https://docs.google.com/document/d/1DLgGlQy77MtH5RPhrIu_tKkexA-T3CPEa2cAG9eFQ48/edit",""]
+  ]
+};
+
+/* ===== מצב ===== */
+let DATA = {schedule:[],tasks:[],links:[]};
+let taskFilter = "open", sem = null, typeFilter = "הכול", query = "";
+
+/* ===== עזרים ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u||"") ? u : "";
+
+function parseCSV(text){
+  const rows=[]; let row=[], f="", q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=""; }
+    else if(c==='\n'){ row.push(f); rows.push(row); row=[]; f=""; }
+    else if(c!=='\r') f+=c;
+  }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+async function fetchTab(name){
+  const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}&_=${Date.now()}`;
+  const r=await fetch(url);
+  if(!r.ok) throw new Error(r.status);
+  const t=await r.text();
+  if(t.trim().startsWith("<")) throw new Error("not public");
+  return parseCSV(t).slice(1).filter(r=>r.some(c=>c.trim()!==""));
+}
+function parseDate(s){
+  s=(s||"").trim(); let m;
+  if((m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/))){
+    let y=+m[3]; if(y<100) y+=2000; return new Date(y,+m[2]-1,+m[1]);
+  }
+  if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return new Date(+m[1],+m[2]-1,+m[3]);
+  return null;
+}
+const toMin = t => { const m=(t||"").match(/(\d{1,2}):(\d{2})/); return m? +m[1]*60+ +m[2] : null; };
+const fmtDate = d => d.toLocaleDateString("he-IL",{weekday:"short",day:"numeric",month:"numeric"});
+function dayLetter(d){ return DAYS[d.getDay()] ?? null; }
+function currentSem(){ return new Date()>=SEM_B_START ? "ב" : "א"; }
+const inSem = c => !c.sem || c.sem==="שנתי" || c.sem===sem;
+
+/* ===== טעינה ===== */
+async function load(){
+  try{
+    const [s,t,l]=await Promise.all([fetchTab(TABS.schedule),fetchTab(TABS.tasks),fetchTab(TABS.links)]);
+    DATA={schedule:s,tasks:t,links:l}; $("#note").innerHTML="";
+  }catch(e){
+    DATA=JSON.parse(JSON.stringify(FALLBACK));
+    $("#note").innerHTML=`<div class="note">⚠ אין גישה לגיליון כרגע, מוצגת גרסה שמורה. כדי שהאתר יתעדכן לבד, הגיליון צריך להיות משותף ב"כל מי שיש לו את הקישור – צופה".</div>`;
+  }
+  normalize(); render();
+}
+function normalize(){
+  DATA.schedule=DATA.schedule.map(r=>({day:(r[0]||"").trim().replace(/['׳]/g,""),start:r[1],end:r[2],name:r[3],lect:r[4],room:r[5],
+    sem:(r[6]||"").trim().replace(/['׳]/g,""),url:safeUrl(r[7])})).filter(c=>c.name);
+  DATA.tasks=DATA.tasks.map(r=>({course:r[0],title:r[1],date:parseDate(r[2]),raw:r[2],status:(r[3]||"").trim(),url:safeUrl(r[4]),notes:r[5]})).filter(t=>t.title);
+  DATA.links=DATA.links.map(r=>({type:(r[0]||"אחר").trim(),course:r[1],title:r[2],url:safeUrl(r[3]),notes:r[4]})).filter(l=>l.title||l.url);
+}
+
+/* ===== ציור ===== */
+function render(){ renderNow(); renderTasks(); renderSchedule(); renderLibrary(); }
+
+function renderNow(){
+  const now=new Date(), mins=now.getHours()*60+now.getMinutes(), dl=dayLetter(now);
+  const classes=DATA.schedule.filter(c=>inSem({sem:c.sem}) && (c.sem==="שנתי"||!c.sem||c.sem===currentSem()));
+  const today=classes.filter(c=>c.day===dl).sort((a,b)=>toMin(a.start)-toMin(b.start));
+  const live=today.find(c=>toMin(c.start)<=mins && mins<toMin(c.end));
+  // השיעור הבא: היום ואחר כך בימים הבאים
+  let next=null;
+  for(let k=0;k<7 && !next;k++){
+    const d=new Date(now); d.setDate(d.getDate()+k);
+    const L=dayLetter(d);
+    const list=classes.filter(c=>c.day===L).sort((a,b)=>toMin(a.start)-toMin(b.start));
+    next=list.find(c=>k>0 || toMin(c.start)>mins); if(next) next={...next,when:k===0?"היום":k===1?"מחר":"יום "+DAY_NAMES[L]};
+  }
+  const open=DATA.tasks.filter(t=>t.status!=="הוגש" && t.date).sort((a,b)=>a.date-b.date)[0];
+  const daysLeft=open?Math.ceil((open.date-startOfDay(now))/864e5):null;
+  $("#now").innerHTML=`
+    <div class="card"><div class="label">${live?'<span class="live-dot"></span>עכשיו':'עכשיו'}</div>
+      ${live?`<div class="big">${esc(live.name)}</div><div class="meta">${esc(live.lect)} · ${esc(live.room)} · עד ${esc(live.end)}</div>`
+            :`<div class="big">אין שיעור</div><div class="meta">${today.length?`היום ${today.length} שיעורים`:'יום חופשי מלימודים'}</div>`}</div>
+    <div class="card"><div class="label">השיעור הבא</div>
+      ${next?`<div class="big">${esc(next.name)}</div><div class="meta">${next.when} ${esc(next.start)} · ${esc(next.room||"")}</div>`:'<div class="big">—</div>'}</div>
+    <div class="card"><div class="label">ההגשה הקרובה</div>
+      ${open?`<div class="big">${esc(open.title)}</div><div class="meta">${daysLeft<0?`באיחור של ${-daysLeft} ימים`:daysLeft===0?'היום!':`עוד ${daysLeft} ימים`} · ${esc(open.course)}</div>`:'<div class="big">אין הגשות פתוחות 🎉</div>'}</div>`;
+}
+const startOfDay=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+
+function renderTasks(){
+  const today=startOfDay(new Date());
+  let list=DATA.tasks.slice().sort((a,b)=>(a.date||Infinity)-(b.date||Infinity));
+  const openN=list.filter(t=>t.status!=="הוגש").length;
+  if(taskFilter==="open") list=list.filter(t=>t.status!=="הוגש");
+  $("#dlCount").textContent=`${openN} פתוחות`;
+  if(!list.length){ $("#deadlines").innerHTML=`<div class="empty">אין מטלות פתוחות. מוסיפים בלשונית "מטלות" בגיליון.</div>`; return; }
+  $("#deadlines").innerHTML=list.map(t=>{
+    const done=t.status==="הוגש";
+    const n=t.date?Math.round((t.date-today)/864e5):null;
+    const cls=done?"done":n===null?"":n<0?"late":n<=3?"hot":n<=10?"warm":"";
+    const count=done?"✓":n===null?"?":n<0?`${-n}<small>ימים באיחור</small>`:n===0?"היום":`${n}<small>ימים</small>`;
+    return `<div class="task ${cls}">
+      <div class="count">${count}</div>
+      <div class="t">${esc(t.title)}</div>
+      <div class="c">${esc(t.course)}</div>
+      ${t.notes?`<div class="meta">${esc(t.notes)}</div>`:""}
+      <div class="d"><span>${t.date?fmtDate(t.date):esc(t.raw||"ללא תאריך")}</span><span class="status">${esc(t.status||"לא התחלתי")}</span></div>
+      ${t.url?`<a class="go" href="${esc(t.url)}" target="_blank" rel="noopener">פתיחה ←</a>`:""}
+    </div>`;}).join("");
+}
+
+function renderSchedule(){
+  const used=[...new Set(DATA.schedule.map(c=>c.day))].filter(d=>DAYS.includes(d)).sort((a,b)=>DAYS.indexOf(a)-DAYS.indexOf(b));
+  const days=used.length?used:["ב","ג","ד","ה"];
+  const visible=DATA.schedule.filter(c=>inSem(c));
+  const slots=[...new Set(visible.map(c=>c.start))].sort((a,b)=>toMin(a)-toMin(b));
+  const now=new Date(), tl=dayLetter(now), mins=now.getHours()*60+now.getMinutes();
+  const g=$("#schedule"); g.style.setProperty("--days",days.length);
+  let h=`<div></div>`+days.map(d=>`<div class="gh ${d===tl?'today':''}">${DAY_NAMES[d]}</div>`).join("");
+  for(const s of slots){
+    const ends=visible.filter(c=>c.start===s).map(c=>c.end).sort();
+    h+=`<div class="slot">${esc(s)}<br>–<br>${esc(ends[ends.length-1]||"")}</div>`;
+    for(const d of days){
+      const cs=visible.filter(c=>c.day===d && c.start===s);
+      if(!cs.length){ h+=`<div class="cell"><div class="blank"></div></div>`; continue; }
+      h+=`<div class="cell" style="--o:${DAYS.indexOf(d)*100+slots.indexOf(s)}" data-day="${d}" data-label="${DAY_NAMES[d]} · ${esc(s)}">`+cs.map(c=>{
+        const live=d===tl && toMin(c.start)<=mins && mins<toMin(c.end) && c.sem!==(currentSem()==="א"?"ב":"א");
+        return `<div class="cls ${live?'live':''}">
+          ${c.sem&&c.sem!=="שנתי"?`<span class="s">סמ׳ ${esc(c.sem)}</span>`:""}
+          <div class="n">${esc(c.name)}</div>
+          ${c.lect?`<div class="l">${esc(c.lect)}</div>`:""}
+          ${c.room?`<div class="r">${esc(c.room)}</div>`:""}
+          ${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">קישור ←</a>`:""}
+        </div>`;}).join("")+`</div>`;
+    }
+  }
+  g.innerHTML=h;
+  document.querySelectorAll("#semChips .chip").forEach(b=>b.classList.toggle("on",b.dataset.s===sem));
+}
+
+function renderLibrary(){
+  const types=["הכול",...new Set(DATA.links.map(l=>l.type))];
+  $("#typeChips").innerHTML=types.map(t=>`<button class="chip ${t===typeFilter?'on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  const q=query.trim().toLowerCase();
+  const list=DATA.links.filter(l=>(typeFilter==="הכול"||l.type===typeFilter) &&
+    (!q || [l.title,l.course,l.notes,l.type].join(" ").toLowerCase().includes(q)));
+  $("#libCount").textContent=`${DATA.links.length} פריטים`;
+  if(!list.length){ $("#library").innerHTML=`<div class="empty">לא נמצא כלום. מוסיפים בלשונית "קישורים" בגיליון.</div>`; return; }
+  $("#library").innerHTML=list.map(l=>{
+    let host=""; try{ host=new URL(l.url).hostname.replace(/^www\./,""); }catch(e){}
+    const tag=`<span class="tag ${l.type==="עבודה שלי"?'mine':''}">${esc(l.type)}</span>`;
+    const inner=`${tag}<div class="t">${esc(l.title||l.url)}</div><div class="c">${esc(l.course)}${l.notes?` · ${esc(l.notes)}`:""}</div>${host?`<div class="host">${esc(host)}</div>`:""}`;
+    return l.url?`<a class="item" href="${esc(l.url)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="item">${inner}</div>`;
+  }).join("");
+}
+
+/* ===== אירועים ===== */
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  if(b.dataset.f){ taskFilter=b.dataset.f; b.parentNode.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); renderTasks(); }
+  if(b.dataset.s){ sem=b.dataset.s; renderSchedule(); }
+  if(b.dataset.t){ typeFilter=b.dataset.t; renderLibrary(); }
+});
+$("#q").addEventListener("input",e=>{ query=e.target.value; renderLibrary(); });
+
+/* ===== התחלה ===== */
+sem=currentSem();
+$("#editLink").href=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
+$("#today").textContent=new Date().toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+$("#wave").innerHTML=Array.from({length:14},(_,i)=>`<i style="animation-delay:${(i*0.09).toFixed(2)}s"></i>`).join("");
+load();
+setInterval(()=>{ renderNow(); renderSchedule(); },60000);
+</script>
+</body>
+</html>
