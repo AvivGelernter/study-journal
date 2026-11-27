@@ -3,182 +3,219 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>יומן לימודים · אביב</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#14130f; --panel:#1d1b16; --panel2:#25221c; --line:#38332a;
-    --ink:#efe8da; --muted:#9a917f; --accent:#e8b04a; --accent2:#7fc4a8;
-    --hot:#e86a4a; --warm:#e8b04a; --cool:#7fc4a8; --done:#5b5648;
-    --mono:'IBM Plex Mono',ui-monospace,monospace; --sans:'Heebo',system-ui,sans-serif;
+    --paper:#fbfbfa; --raise:#ffffff; --ink:#17181a; --ink2:#55585e; --ink3:#83878e;
+    --rule:#e3e3e0; --rule2:#cfd0cc; --tint:#f1f1ee;
+    --rec:#d5381c; --rec-tint:#fbe9e5; --go:#1f7a52;
+    --serif:'Frank Ruhl Libre',serif; --sans:'IBM Plex Sans Hebrew',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --paper:#121314; --raise:#191a1c; --ink:#ececea; --ink2:#a9abaf; --ink3:#7d8086;
+      --rule:#2a2b2e; --rule2:#3a3c40; --tint:#1d1e21; --rec:#ff6a4d; --rec-tint:#2e1b17; --go:#5cc795; }
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
-  body{min-height:100vh}
-  a{color:inherit}
-  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+  html{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;
+    -webkit-text-size-adjust:100%;scrollbar-color:var(--rule2) var(--paper)}
+  body{margin:0}
+  ::selection{background:var(--rec);color:#fff}
+  :focus-visible{outline:2px solid var(--rec);outline-offset:2px;border-radius:2px}
+  a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:var(--rule2)}
+  a:hover{text-decoration-color:var(--ink)}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
 
-  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;
-    border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:28px}
-  h1{font-size:clamp(34px,6vw,60px);font-weight:800;margin:0;letter-spacing:-.02em;line-height:.95}
-  h1 span{color:var(--accent)}
-  .sub{font-family:var(--mono);color:var(--muted);font-size:13px;margin-top:10px}
-  .wave{display:flex;align-items:flex-end;gap:3px;height:38px}
-  .wave i{display:block;width:4px;background:var(--accent);border-radius:2px}
-  .hdr-right{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-  .btn{font-family:var(--mono);font-size:13px;text-decoration:none;border:1px solid var(--line);
-    padding:8px 14px;border-radius:999px;background:var(--panel);transition:.15s;cursor:pointer;color:var(--ink)}
-  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:40px 24px 96px}
 
-  .now{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:34px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-  .label{font-size:14px;color:var(--muted);margin-bottom:4px}
-  .big{font-size:22px;font-weight:600}
-  .card.is-live{border-color:var(--hot)}
-  .meta{color:var(--muted);font-size:14px;margin-top:4px}
-  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hot);margin-inline-end:6px}
+  /* header */
+  header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 24px;padding-bottom:20px;border-bottom:2px solid var(--ink)}
+  h1{font-family:var(--serif);font-weight:800;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1;margin:0;letter-spacing:-.01em}
+  .date{color:var(--ink2);margin-top:8px}
+  .tools{display:flex;gap:20px;align-items:center;font-size:.95rem}
+  .tools a,.tools button{display:inline-flex;align-items:center;gap:6px;color:var(--ink2);text-decoration:none;min-height:32px}
+  .tools a:hover,.tools button:hover{color:var(--ink)}
+  .tools button[aria-busy="true"] svg{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(-360deg)}}
+  @media (prefers-reduced-motion:reduce){.tools button[aria-busy="true"] svg{animation:none}}
 
-  section{margin-bottom:44px}
-  .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
-  h2{margin:0;font-size:26px;font-weight:800}
-  h2 small{font-family:var(--mono);font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:8px}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{font-family:var(--mono);font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);
-    background:transparent;color:var(--muted);cursor:pointer}
-  .chip.on{background:var(--accent);border-color:var(--accent);color:#1a160d;font-weight:600}
+  /* status line */
+  .status{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--rule);margin-bottom:56px}
+  .status > div{padding:18px 0 20px;padding-inline-end:24px}
+  .status > div + div{border-inline-start:1px solid var(--rule);padding-inline-start:24px}
+  .status dt{color:var(--ink2);font-size:.9rem}
+  .status dd{margin:2px 0 0;font-size:1.25rem;font-weight:600;line-height:1.3}
+  .status .sub{display:block;font-size:.9rem;font-weight:400;color:var(--ink2);margin-top:2px}
+  .status .live dt{color:var(--rec);font-weight:600}
+  .status .live dt::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rec);margin-inline-end:7px;vertical-align:2px}
+
+  .alert{display:flex;gap:10px;align-items:flex-start;background:var(--rec-tint);color:var(--ink);padding:12px 16px;border-radius:6px;margin:0 0 32px;font-size:.95rem}
+  .alert svg{color:var(--rec);margin-top:3px}
+
+  /* sections */
+  section{margin-bottom:72px}
+  .sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+  h2{font-family:var(--serif);font-weight:800;font-size:1.75rem;line-height:1.1;margin:0}
+  h2 .count{font-family:var(--sans);font-weight:400;font-size:1rem;color:var(--ink3);margin-inline-start:10px}
+  .seg{display:inline-flex;border:1px solid var(--rule2);border-radius:6px;overflow:hidden;font-size:.9rem}
+  .seg button{padding:5px 12px;color:var(--ink2);min-height:32px}
+  .seg button + button{border-inline-start:1px solid var(--rule2)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 
   /* deadlines */
-  .dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-  .task{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px 14px}
-  .task .count{color:var(--cool)}
-  .task.hot .count,.task.late .count{color:var(--hot)} .task.warm .count{color:var(--warm)}
-  .task.late{border-color:var(--hot)}
-  .task.done{background:transparent}
-  .task.done .count,.task.done .t{color:var(--muted)} .task.done .t{text-decoration:line-through}
-  .count{font-family:var(--mono);font-size:34px;font-weight:600;line-height:1}
-  .count small{font-size:13px;color:var(--muted);margin-inline-start:4px}
-  .task .t{font-weight:600;font-size:17px;margin:10px 0 2px}
-  .task .c{color:var(--accent2);font-size:13px}
-  .task .d{font-family:var(--mono);color:var(--muted);font-size:12px;margin-top:8px;display:flex;justify-content:space-between;gap:8px}
-  .status{padding:2px 8px;border-radius:8px;background:var(--panel2);font-family:var(--mono);font-size:11px}
-  .task a.go{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:12px;color:var(--accent)}
-  .empty{color:var(--muted);font-family:var(--mono);font-size:14px;padding:24px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+  .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+  .task{display:grid;grid-template-columns:7.5rem 1fr auto;gap:4px 24px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--rule)}
+  .task .when{color:var(--ink2)}
+  .task .what{font-weight:600}
+  .task .what a{font-weight:600}
+  .task .course{display:block;font-weight:400;color:var(--ink2);font-size:.92rem}
+  .task .left{text-align:left;white-space:nowrap}
+  .task .left b{font-weight:500}
+  .task.soon .left,.task.late .left{color:var(--rec)}
+  .task.late{background:var(--rec-tint);padding-inline:12px;margin-inline:-12px}
+  .task.done .what{color:var(--ink3);text-decoration:line-through;text-decoration-color:var(--ink3);font-weight:400}
+  .task.done .left{color:var(--go)}
+  .tag{font-size:.8rem;color:var(--ink2);border:1px solid var(--rule2);border-radius:4px;padding:1px 6px;margin-inline-start:8px;font-weight:400;white-space:nowrap}
 
-  /* schedule */
-  .grid{display:grid;grid-template-columns:90px repeat(var(--days),1fr);gap:6px}
-  .gh{font-weight:800;text-align:center;padding:10px 4px;font-size:15px;border-radius:8px;background:var(--panel2)}
-  .gh.today{background:var(--accent);color:#1a160d}
-  .slot{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:center;
-    text-align:center;background:var(--panel);border-radius:8px;padding:6px}
-  .cell{display:flex;flex-direction:column;gap:6px}
-  .cls{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:84px;position:relative}
-  .cls .n{font-weight:600;font-size:15px;line-height:1.25}
-  .cls .l{font-size:13px;color:var(--muted);margin-top:4px}
-  .cls .r{font-family:var(--mono);font-size:11px;color:var(--accent2);margin-top:4px}
-  .cls .s{position:absolute;top:8px;left:10px;font-family:var(--mono);font-size:10px;color:var(--muted)}
-  .cls.live{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot) inset}
-  .cls a{font-family:var(--mono);font-size:11px;color:var(--accent);display:inline-block;margin-top:4px}
-  .blank{min-height:84px;border-radius:8px;border:1px dashed #2a2720}
+  .empty{color:var(--ink2);padding:20px 0;border-bottom:1px solid var(--rule)}
+
+  /* timetable */
+  .tt{width:100%;border-collapse:collapse;table-layout:fixed}
+  .tt th,.tt td{border-bottom:1px solid var(--rule);vertical-align:top;text-align:right;padding:12px 14px 14px 0}
+  .tt thead th{border-bottom:1px solid var(--ink);font-weight:600;padding-bottom:8px}
+  .tt thead th.today{color:var(--rec)}
+  .tt col.today{background:var(--tint)}
+  .tt th.slot{width:8rem;color:var(--ink2);font-weight:400;font-size:.9rem;white-space:nowrap}
+  .cls + .cls{margin-top:10px;padding-top:10px;border-top:1px dashed var(--rule2)}
+  .cls .n{font-weight:600;line-height:1.3}
+  .cls .meta{color:var(--ink2);font-size:.88rem;line-height:1.4;margin-top:2px}
+  .cls .sem{font-size:.78rem;color:var(--ink3);margin-top:3px}
+  .cls.live .n{color:var(--rec)}
+  .cls.live .n::after{content:" · עכשיו";font-weight:400;font-size:.85rem}
 
   /* library */
-  .lib-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  input[type=search]{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;
-    padding:8px 14px;font-family:var(--sans);font-size:14px;min-width:220px}
-  input[type=search]:focus{outline:none;border-color:var(--accent)}
-  .search{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:18px}
-  .folder{position:relative;text-align:right;background:var(--panel);border:1px solid var(--line);border-radius:4px 12px 12px 12px;
-    padding:18px 14px 12px;cursor:pointer;color:var(--ink);font-family:var(--sans);transition:.15s}
-  .folder::before{content:"";position:absolute;top:-7px;right:-1px;width:46%;height:8px;background:var(--panel);
-    border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0}
-  .folder:hover{border-color:var(--accent)}
-  .folder.on{background:var(--panel2);border-color:var(--accent)}
-  .folder.on::before{background:var(--panel2);border-color:var(--accent)}
-  .folder .fn{font-weight:600;font-size:14px;line-height:1.3}
-  .folder .fc{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:6px}
-  .folder.empty-f{background:transparent}
-  .folder.empty-f::before{background:var(--bg)}
-  .folder.empty-f .fn{color:var(--muted)}
-  .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-  .item{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;transition:.15s}
-  .item:hover{border-color:var(--accent)}
-  .tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:8px;background:var(--panel2);color:var(--accent2)}
-  .tag.mine{color:var(--accent)}
-  .item .t{font-weight:600;margin:10px 0 4px;line-height:1.3}
-  .item .c{font-size:13px;color:var(--muted)}
-  .item .host{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:10px;direction:ltr;text-align:right}
+  .lib{display:grid;grid-template-columns:15rem 1fr;gap:40px;align-items:start}
+  .courses{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink);position:sticky;top:16px}
+  .courses button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:right;padding:8px 0;border-bottom:1px solid var(--rule);color:var(--ink2);min-height:40px;align-items:baseline}
+  .courses button:hover{color:var(--ink)}
+  .courses button[aria-pressed="true"]{color:var(--ink);font-weight:600}
+  .courses button[aria-pressed="true"] .n{color:var(--rec)}
+  .courses .n{font-size:.85rem;color:var(--ink3);font-weight:400}
+  .courses .zero{color:var(--ink3)}
+  .lib-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+  .search{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;border-bottom:1px solid var(--rule2);padding:4px 0}
+  .search:focus-within{border-color:var(--ink)}
+  .search label{color:var(--ink2);font-size:.9rem}
+  .search input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;padding:4px 0;outline:none;min-width:0}
+  .search input::placeholder{color:var(--ink3)}
+  .items{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+  .item{display:grid;grid-template-columns:6.5rem 1fr;gap:4px 20px;padding:14px 0;border-bottom:1px solid var(--rule)}
+  .item .kind{color:var(--ink2);font-size:.9rem}
+  .item .kind.mine{color:var(--rec)}
+  .item .t{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+  .item .t a{text-decoration-color:var(--rule2)}
+  .item .meta{color:var(--ink2);font-size:.9rem;margin-top:2px}
+  .item .host{direction:ltr;unicode-bidi:isolate;color:var(--ink3);font-size:.85rem}
 
-  .note{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);
-    border-radius:8px;padding:10px 14px;margin-bottom:24px}
-  footer{font-family:var(--mono);font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+  footer{color:var(--ink2);font-size:.9rem;border-top:1px solid var(--rule);padding-top:16px}
 
-  @media (max-width:760px){
-    .grid{grid-template-columns:1fr}
-    .gh,.slot{display:none}
-    .grid .mob-day{display:block}
-    .cell:empty{display:none}
-    .cell{margin-bottom:2px;order:var(--o,0)}
-    .cell[data-day]::before{content:attr(data-label);font-family:var(--mono);font-size:11px;color:var(--muted)}
-    .blank{display:none}
+  @media (max-width:820px){
+    .wrap{padding:28px 18px 72px}
+    .status{grid-template-columns:1fr;margin-bottom:44px}
+    .status > div + div{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--rule)}
+    .status > div{padding:14px 0}
+    .task{grid-template-columns:1fr auto}
+    .task .when{grid-column:1/-1;font-size:.9rem}
+    .lib{grid-template-columns:1fr;gap:20px}
+    .courses{position:static;display:flex;gap:8px;overflow-x:auto;border:0;padding-bottom:4px;scrollbar-width:thin}
+    .courses li{flex:none}
+    .courses button{border:1px solid var(--rule2);border-radius:6px;padding:6px 12px;min-height:36px;white-space:nowrap;gap:8px}
+    .courses button[aria-pressed="true"]{border-color:var(--ink)}
+    .item{grid-template-columns:1fr}
+    /* timetable becomes a day list */
+    .tt, .tt tbody, .tt tr, .tt td{display:block;width:100%}
+    .tt thead, .tt colgroup, .tt th.slot{display:none}
+    .tt tr{border-bottom:0}
+    .tt td{border:0;padding:0}
+    .tt td:empty{display:none}
+    .day-list h3{font-size:1rem;margin:24px 0 0;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+    .day-list h3.today{color:var(--rec)}
+    .day-list .row{display:grid;grid-template-columns:6.5rem 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+    .day-list .row .t{color:var(--ink2);font-size:.9rem}
   }
+  @media (min-width:821px){ .day-list{display:none} }
+  @media (max-width:820px){ .tt{display:none} }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5v.01"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M17 14v5H5V7h5"/></symbol>
+</svg>
 <div class="wrap">
   <header>
     <div>
-      <div class="wave" aria-hidden="true" id="wave"></div>
-      <h1>יומן <span>לימודים</span></h1>
-      <div class="sub" id="today"></div>
+      <h1>יומן לימודים</h1>
+      <div class="date" id="today"></div>
     </div>
-    <div class="hdr-right">
-      <a class="btn" id="editLink" target="_blank" rel="noopener">✎ עריכה בגיליון</a>
-      <button class="btn" onclick="load()">↻ רענון</button>
+    <div class="tools">
+      <a id="editLink" target="_blank" rel="noopener"><svg class="i"><use href="#i-edit"/></svg>עריכה בגיליון</a>
+      <button id="refresh" type="button"><svg class="i"><use href="#i-refresh"/></svg>רענון</button>
     </div>
   </header>
 
+  <dl class="status" id="status" aria-live="polite"></dl>
+
   <div id="note"></div>
 
-  <div class="now" id="now"></div>
-
-  <section>
-    <div class="sec-head">
-      <h2>הגשות <small id="dlCount"></small></h2>
-      <div class="chips">
-        <button class="chip on" data-f="open">פתוחות</button>
-        <button class="chip" data-f="all">הכול</button>
+  <section aria-labelledby="h-dl">
+    <div class="sh">
+      <h2 id="h-dl">הגשות<span class="count" id="dlCount"></span></h2>
+      <div class="seg" role="group" aria-label="סינון הגשות">
+        <button type="button" data-f="open" aria-pressed="true">פתוחות</button>
+        <button type="button" data-f="all" aria-pressed="false">הכול</button>
       </div>
     </div>
-    <div class="dl" id="deadlines"></div>
+    <ul class="rows" id="deadlines"></ul>
   </section>
 
-  <section>
-    <div class="sec-head">
-      <h2>מערכת שעות <small>שנה ב׳ · תשפ״ז</small></h2>
-      <div class="chips" id="semChips">
-        <button class="chip" data-s="א">סמסטר א׳</button>
-        <button class="chip" data-s="ב">סמסטר ב׳</button>
+  <section aria-labelledby="h-tt">
+    <div class="sh">
+      <h2 id="h-tt">מערכת שעות<span class="count">שנה ב׳, תשפ״ז</span></h2>
+      <div class="seg" role="group" aria-label="סמסטר" id="semSeg">
+        <button type="button" data-s="א" aria-pressed="false">סמסטר א׳</button>
+        <button type="button" data-s="ב" aria-pressed="false">סמסטר ב׳</button>
       </div>
     </div>
-    <div class="grid" id="schedule"></div>
+    <table class="tt" id="schedule"></table>
+    <div class="day-list" id="dayList"></div>
   </section>
 
-  <section>
-    <div class="sec-head">
-      <h2>מאמרים ועבודות <small id="libCount"></small></h2>
-      <div class="lib-tools">
-        <label class="search"><span>חיפוש</span><input type="search" id="q" placeholder="שם, קורס או הערה"></label>
-        <div class="chips" id="typeChips"></div>
+  <section aria-labelledby="h-lib">
+    <div class="sh">
+      <h2 id="h-lib">מאמרים ועבודות<span class="count" id="libCount"></span></h2>
+    </div>
+    <div class="lib">
+      <ul class="courses" id="folders" aria-label="קורסים"></ul>
+      <div>
+        <div class="lib-tools">
+          <div class="search"><label for="q">חיפוש</label><input type="search" id="q" placeholder="כותרת, קורס או הערה"></div>
+          <div class="seg" role="group" aria-label="סוג" id="typeSeg"></div>
+        </div>
+        <ul class="items" id="library"></ul>
       </div>
     </div>
-    <div class="folders" id="folders"></div>
-    <div class="lib" id="library"></div>
   </section>
 
-  <footer>הנתונים מגיעים מגיליון גוגל. מוסיפים שורה שם, ומרעננים כאן.</footer>
+  <footer>הנתונים מגיעים מהגיליון. מוסיפים שם שורה ולוחצים כאן על רענון.</footer>
 </div>
 
 <script>
@@ -191,7 +228,7 @@ const TABS = { schedule:"מערכת שעות", tasks:"מטלות", links:"קיש
 const DAYS = ["א","ב","ג","ד","ה","ו"];
 const DAY_NAMES = {"א":"ראשון","ב":"שני","ג":"שלישי","ד":"רביעי","ה":"חמישי","ו":"שישי"};
 
-/* גיבוי: מה שיש בגיליון ברגע הבנייה, מוצג אם אין גישה לגיליון */
+/* גיבוי: מה שהיה בגיליון ב־27.11, מוצג רק אם הגיליון לא נטען */
 const FALLBACK = {
   schedule:[
     ["ב","10:00","12:30","מועדון הקצב","יוגב פרייליכמן","מחשבי מוזיקה","א",""],
@@ -224,6 +261,7 @@ let taskFilter = "open", sem = null, typeFilter = "הכול", query = "", course
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl = u => /^https?:\/\//i.test(u||"") ? u : "";
+const icon = id => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
 function parseCSV(text){
   const rows=[]; let row=[], f="", q=false;
@@ -256,77 +294,82 @@ function parseDate(s){
 }
 const toMin = t => { const m=(t||"").match(/(\d{1,2}):(\d{2})/); return m? +m[1]*60+ +m[2] : null; };
 const fmtDate = d => d.toLocaleDateString("he-IL",{weekday:"short",day:"numeric",month:"numeric"});
+const startOfDay = d => new Date(d.getFullYear(),d.getMonth(),d.getDate());
 function dayLetter(d){ return DAYS[d.getDay()] ?? null; }
 function currentSem(){ return new Date()>=SEM_B_START ? "ב" : "א"; }
-const inSem = c => !c.sem || c.sem==="שנתי" || c.sem===sem;
+const inSem = (c,s=sem) => !c.sem || c.sem==="שנתי" || c.sem===s;
+function daysWord(n){ return n===1?"יום אחד":n===2?"יומיים":`${n} ימים`; }
 
 /* ===== טעינה ===== */
 async function load(){
+  const btn=$("#refresh"); btn.setAttribute("aria-busy","true");
   try{
     const [s,t,l]=await Promise.all([fetchTab(TABS.schedule),fetchTab(TABS.tasks),fetchTab(TABS.links)]);
     DATA={schedule:s,tasks:t,links:l}; $("#note").innerHTML="";
   }catch(e){
     DATA=JSON.parse(JSON.stringify(FALLBACK));
-    $("#note").innerHTML=`<div class="note">לא הצלחתי לטעון את הגיליון, אז מוצגת גרסה שמורה מ־26.11. אם אין בעיית אינטרנט, כדאי לבדוק שהגיליון משותף ב"כל מי שיש לו את הקישור – צופה".</div>`;
+    $("#note").innerHTML=`<p class="alert" role="status">${icon("alert")}<span>הגיליון לא נטען, אז מוצגת הגרסה השמורה מ־27.11. אם האינטרנט עובד, בדוק שהגיליון משותף ב״כל מי שיש לו את הקישור – צופה״.</span></p>`;
   }
+  btn.removeAttribute("aria-busy");
   normalize(); render();
 }
 function normalize(){
-  DATA.schedule=DATA.schedule.map(r=>({day:(r[0]||"").trim().replace(/['׳]/g,""),start:r[1],end:r[2],name:r[3],lect:r[4],room:r[5],
+  DATA.schedule=DATA.schedule.map(r=>({day:(r[0]||"").trim().replace(/['׳]/g,""),start:(r[1]||"").trim(),end:(r[2]||"").trim(),name:(r[3]||"").trim(),lect:r[4],room:r[5],
     sem:(r[6]||"").trim().replace(/['׳]/g,""),url:safeUrl(r[7])})).filter(c=>c.name);
   DATA.tasks=DATA.tasks.map(r=>({course:r[0],title:r[1],date:parseDate(r[2]),raw:r[2],status:(r[3]||"").trim(),url:safeUrl(r[4]),notes:r[5]})).filter(t=>t.title);
   DATA.links=DATA.links.map(r=>({type:(r[0]||"אחר").trim(),course:r[1],title:r[2],url:safeUrl(r[3]),notes:r[4]})).filter(l=>l.title||l.url);
 }
 
 /* ===== ציור ===== */
-function render(){ renderNow(); renderTasks(); renderSchedule(); renderLibrary(); }
+function render(){ renderStatus(); renderTasks(); renderSchedule(); renderLibrary(); }
 
-function renderNow(){
-  const now=new Date(), mins=now.getHours()*60+now.getMinutes(), dl=dayLetter(now);
-  const classes=DATA.schedule.filter(c=>inSem({sem:c.sem}) && (c.sem==="שנתי"||!c.sem||c.sem===currentSem()));
+function renderStatus(){
+  const now=new Date(), mins=now.getHours()*60+now.getMinutes(), dl=dayLetter(now), cs=currentSem();
+  const classes=DATA.schedule.filter(c=>inSem(c,cs));
   const today=classes.filter(c=>c.day===dl).sort((a,b)=>toMin(a.start)-toMin(b.start));
   const live=today.find(c=>toMin(c.start)<=mins && mins<toMin(c.end));
-  // השיעור הבא: היום ואחר כך בימים הבאים
   let next=null;
-  for(let k=0;k<7 && !next;k++){
+  for(let k=0;k<8 && !next;k++){
     const d=new Date(now); d.setDate(d.getDate()+k);
     const L=dayLetter(d);
     const list=classes.filter(c=>c.day===L).sort((a,b)=>toMin(a.start)-toMin(b.start));
-    next=list.find(c=>k>0 || toMin(c.start)>mins); if(next) next={...next,when:k===0?"היום":k===1?"מחר":"יום "+DAY_NAMES[L]};
+    const f=list.find(c=>k>0 || toMin(c.start)>mins);
+    if(f) next={...f,when:k===0?"היום":k===1?"מחר":"ביום "+DAY_NAMES[L]};
   }
   const open=DATA.tasks.filter(t=>t.status!=="הוגש" && t.date).sort((a,b)=>a.date-b.date)[0];
-  const daysLeft=open?Math.ceil((open.date-startOfDay(now))/864e5):null;
-  $("#now").innerHTML=`
-    <div class="card ${live?'is-live':''}"><div class="label">${live?'<span class="live-dot"></span>עכשיו':'עכשיו'}</div>
-      ${live?`<div class="big">${esc(live.name)}</div><div class="meta">${esc(live.lect)} · ${esc(live.room)} · עד ${esc(live.end)}</div>`
-            :`<div class="big">אין שיעור</div><div class="meta">${today.length?`היום ${today.length} שיעורים`:'יום חופשי מלימודים'}</div>`}</div>
-    <div class="card"><div class="label">השיעור הבא</div>
-      ${next?`<div class="big">${esc(next.name)}</div><div class="meta">${next.when} ${esc(next.start)} · ${esc(next.room||"")}</div>`:'<div class="big">—</div>'}</div>
-    <div class="card"><div class="label">ההגשה הקרובה</div>
-      ${open?`<div class="big">${esc(open.title)}</div><div class="meta">${daysLeft<0?`באיחור של ${-daysLeft} ימים`:daysLeft===0?'היום!':`עוד ${daysLeft} ימים`} · ${esc(open.course)}</div>`:'<div class="big">אין הגשות פתוחות 🎉</div>'}</div>`;
+  const left=open?Math.round((open.date-startOfDay(now))/864e5):null;
+  const leftTxt=left===null?"":left<0?`באיחור של ${daysWord(-left)}`:left===0?"היום":left===1?"מחר":`בעוד ${daysWord(left)}`;
+  const place=c=>[c.room,c.lect].filter(Boolean).map(esc).join(", ");
+  $("#status").innerHTML=`
+    <div class="${live?'live':''}"><dt>${live?'עכשיו בשיעור':'עכשיו'}</dt>
+      <dd>${live?`${esc(live.name)}<span class="sub">עד <span class="num">${esc(live.end)}</span>${place(live)?`, ${place(live)}`:""}</span>`
+              :`אין שיעור<span class="sub">${today.length?`היום יש ${today.length===1?"שיעור אחד":today.length+" שיעורים"}`:"אין לימודים היום"}</span>`}</dd></div>
+    <div><dt>השיעור הבא</dt>
+      <dd>${next?`${esc(next.name)}<span class="sub">${next.when} ב־<span class="num">${esc(next.start)}</span>${next.room?`, ${esc(next.room)}`:""}</span>`:"אין שיעורים קרובים"}</dd></div>
+    <div><dt>ההגשה הקרובה</dt>
+      <dd>${open?`${esc(open.title)}<span class="sub">${leftTxt}, ${esc(open.course)}</span>`:"אין הגשות פתוחות"}</dd></div>`;
 }
-const startOfDay=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 
 function renderTasks(){
   const today=startOfDay(new Date());
   let list=DATA.tasks.slice().sort((a,b)=>(a.date||Infinity)-(b.date||Infinity));
   const openN=list.filter(t=>t.status!=="הוגש").length;
   if(taskFilter==="open") list=list.filter(t=>t.status!=="הוגש");
-  $("#dlCount").textContent=`${openN} פתוחות`;
-  if(!list.length){ $("#deadlines").innerHTML=`<div class="empty">אין מטלות פתוחות. מוסיפים בלשונית "מטלות" בגיליון.</div>`; return; }
+  $("#dlCount").textContent=openN?`${openN} פתוחות`:"";
+  document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===taskFilter));
+  if(!list.length){ $("#deadlines").innerHTML=`<li class="empty">${taskFilter==="open"?"אין הגשות פתוחות. מטלה חדשה מוסיפים בלשונית ״מטלות״ בגיליון.":"עוד אין מטלות בגיליון."}</li>`; return; }
   $("#deadlines").innerHTML=list.map(t=>{
     const done=t.status==="הוגש";
     const n=t.date?Math.round((t.date-today)/864e5):null;
-    const cls=done?"done":n===null?"":n<0?"late":n<=3?"hot":n<=10?"warm":"";
-    const count=done?"✓":n===null?"?":n<0?`${-n}<small>ימים באיחור</small>`:n===0?"היום":`${n}<small>ימים</small>`;
-    return `<div class="task ${cls}">
-      <div class="count">${count}</div>
-      <div class="t">${esc(t.title)}</div>
-      <div class="c">${esc(t.course)}</div>
-      ${t.notes?`<div class="meta">${esc(t.notes)}</div>`:""}
-      <div class="d"><span>${t.date?fmtDate(t.date):esc(t.raw||"ללא תאריך")}</span><span class="status">${esc(t.status||"לא התחלתי")}</span></div>
-      ${t.url?`<a class="go" href="${esc(t.url)}" target="_blank" rel="noopener">פתיחה ←</a>`:""}
-    </div>`;}).join("");
+    const cls=done?"done":n===null?"":n<0?"late":n<=3?"soon":"";
+    const left=done?"הוגש":n===null?"":n<0?`באיחור ${daysWord(-n)}`:n===0?"היום":n===1?"מחר":`עוד <b class="num">${n}</b> ימים`;
+    const title=t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.title)}</a>`:esc(t.title);
+    const st=!done && t.status && t.status!=="לא התחלתי"?`<span class="tag">${esc(t.status)}</span>`:"";
+    return `<li class="task ${cls}">
+      <span class="when ${t.date?'num':''}">${t.date?fmtDate(t.date):esc(t.raw||"ללא תאריך")}</span>
+      <span class="what">${title}${st}<span class="course">${esc(t.course)}${t.notes?`. ${esc(t.notes)}`:""}</span></span>
+      <span class="left">${left}</span>
+    </li>`;}).join("");
 }
 
 function renderSchedule(){
@@ -335,59 +378,71 @@ function renderSchedule(){
   const visible=DATA.schedule.filter(c=>inSem(c));
   const slots=[...new Set(visible.map(c=>c.start))].sort((a,b)=>toMin(a)-toMin(b));
   const now=new Date(), tl=dayLetter(now), mins=now.getHours()*60+now.getMinutes();
-  const g=$("#schedule"); g.style.setProperty("--days",days.length);
-  let h=`<div></div>`+days.map(d=>`<div class="gh ${d===tl?'today':''}">${DAY_NAMES[d]}</div>`).join("");
+  const isLive=(c,d)=>d===tl && sem===currentSem() && toMin(c.start)<=mins && mins<toMin(c.end);
+  const clsHTML=(c,d)=>`<div class="cls ${isLive(c,d)?'live':''}">
+      <div class="n">${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`:esc(c.name)}</div>
+      ${c.lect||c.room?`<div class="meta">${[c.lect,c.room].filter(Boolean).map(esc).join(" · ")}</div>`:""}
+      ${c.sem&&c.sem!=="שנתי"?`<div class="sem">סמסטר ${esc(c.sem)}׳ בלבד</div>`:""}
+    </div>`;
+  // טבלה למסך רחב
+  let h=`<colgroup><col>${days.map(d=>`<col class="${d===tl?'today':''}">`).join("")}</colgroup>
+    <thead><tr><th class="slot"><span class="sr">שעה</span></th>${days.map(d=>`<th scope="col" class="${d===tl?'today':''}">${DAY_NAMES[d]}</th>`).join("")}</tr></thead><tbody>`;
   for(const s of slots){
     const ends=visible.filter(c=>c.start===s).map(c=>c.end).sort();
-    h+=`<div class="slot">${esc(s)}<br>–<br>${esc(ends[ends.length-1]||"")}</div>`;
-    for(const d of days){
-      const cs=visible.filter(c=>c.day===d && c.start===s);
-      if(!cs.length){ h+=`<div class="cell"><div class="blank"></div></div>`; continue; }
-      h+=`<div class="cell" style="--o:${DAYS.indexOf(d)*100+slots.indexOf(s)}" data-day="${d}" data-label="${DAY_NAMES[d]} · ${esc(s)}">`+cs.map(c=>{
-        const live=d===tl && toMin(c.start)<=mins && mins<toMin(c.end) && c.sem!==(currentSem()==="א"?"ב":"א");
-        return `<div class="cls ${live?'live':''}">
-          ${c.sem&&c.sem!=="שנתי"?`<span class="s">סמ׳ ${esc(c.sem)}</span>`:""}
-          <div class="n">${esc(c.name)}</div>
-          ${c.lect?`<div class="l">${esc(c.lect)}</div>`:""}
-          ${c.room?`<div class="r">${esc(c.room)}</div>`:""}
-          ${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">קישור ←</a>`:""}
-        </div>`;}).join("")+`</div>`;
-    }
+    h+=`<tr><th scope="row" class="slot num"><span dir="ltr">${esc(s)}–${esc(ends[ends.length-1]||"")}</span></th>`;
+    for(const d of days){ h+=`<td>${visible.filter(c=>c.day===d && c.start===s).map(c=>clsHTML(c,d)).join("")}</td>`; }
+    h+=`</tr>`;
   }
-  g.innerHTML=h;
-  document.querySelectorAll("#semChips .chip").forEach(b=>b.classList.toggle("on",b.dataset.s===sem));
+  $("#schedule").innerHTML=h+`</tbody>`;
+  // רשימה לפי ימים לטלפון
+  $("#dayList").innerHTML=days.map(d=>{
+    const list=visible.filter(c=>c.day===d).sort((a,b)=>toMin(a.start)-toMin(b.start));
+    if(!list.length) return "";
+    return `<h3 class="${d===tl?'today':''}">יום ${DAY_NAMES[d]}${d===tl?" (היום)":""}</h3>`+
+      list.map(c=>`<div class="row"><span class="t num"><span dir="ltr">${esc(c.start)}–${esc(c.end)}</span></span>${clsHTML(c,d)}</div>`).join("");
+  }).join("");
+  document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===sem));
 }
 
 function renderLibrary(){
-  const types=["הכול",...new Set(DATA.links.map(l=>l.type))];
-  $("#typeChips").innerHTML=types.map(t=>`<button class="chip ${t===typeFilter?'on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
-  // תיקיות: כל קורס מהמערכת + קורסים שמופיעים רק בקישורים
   const courseOf=l=>(l.course||"").trim()||"כללי";
-  const courses=[...new Set([...DATA.schedule.map(c=>c.name.trim()),...DATA.links.map(courseOf)])];
+  const courses=[...new Set([...DATA.schedule.map(c=>c.name),...DATA.links.map(courseOf)])];
   const cnt=c=>DATA.links.filter(l=>courseOf(l)===c).length;
-  courses.sort((a,b)=>cnt(b)-cnt(a));
-  $("#folders").innerHTML=[`<button class="folder ${courseFilter==="הכול"?'on':''}" data-course="הכול"><div class="fn">כל התיקיות</div><div class="fc">${DATA.links.length} פריטים</div></button>`]
-    .concat(courses.map(c=>`<button class="folder ${c===courseFilter?'on':''} ${cnt(c)?'':'empty-f'}" data-course="${esc(c)}"><div class="fn">${esc(c)}</div><div class="fc">${cnt(c)} פריטים</div></button>`)).join("");
+  courses.sort((a,b)=>cnt(b)-cnt(a) || a.localeCompare(b,"he"));
+  $("#folders").innerHTML=[["הכול",DATA.links.length],...courses.map(c=>[c,cnt(c)])].map(([c,n])=>
+    `<li><button type="button" data-course="${esc(c)}" aria-pressed="${c===courseFilter}"><span class="${n?'':'zero'}">${c==="הכול"?"כל הקורסים":esc(c)}</span><span class="n num">${n}</span></button></li>`).join("");
+
+  const types=["הכול",...new Set(DATA.links.map(l=>l.type))];
+  $("#typeSeg").innerHTML=types.length>2?types.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${t===typeFilter}">${esc(t)}</button>`).join(""):"";
+  $("#typeSeg").hidden=types.length<=2;
+
   const q=query.trim().toLowerCase();
   const list=DATA.links.filter(l=>(courseFilter==="הכול"||courseOf(l)===courseFilter) && (typeFilter==="הכול"||l.type===typeFilter) &&
     (!q || [l.title,l.course,l.notes,l.type].join(" ").toLowerCase().includes(q)));
-  $("#libCount").textContent=`${DATA.links.length} פריטים`;
-  if(!list.length){ $("#library").innerHTML=`<div class="empty">לא נמצא כלום. מוסיפים בלשונית "קישורים" בגיליון.</div>`; return; }
+  $("#libCount").textContent=DATA.links.length?`${DATA.links.length} פריטים`:"";
+  if(!list.length){
+    $("#library").innerHTML=`<li class="empty">${q?`אין תוצאות ל״${esc(query)}״.`:courseFilter!=="הכול"?`עוד אין כאן כלום. כדי לשמור מאמר ב״${esc(courseFilter)}״, מוסיפים שורה בלשונית ״קישורים״ ובוחרים את הקורס.`:"עוד אין קישורים. מוסיפים אותם בלשונית ״קישורים״ בגיליון."}</li>`;
+    return;
+  }
   $("#library").innerHTML=list.map(l=>{
     let host=""; try{ host=new URL(l.url).hostname.replace(/^www\./,""); }catch(e){}
-    const tag=`<span class="tag ${l.type==="עבודה שלי"?'mine':''}">${esc(l.type)}</span>`;
-    const inner=`${tag}<div class="t">${esc(l.title||l.url)}</div><div class="c">${esc(l.course)}${l.notes?` · ${esc(l.notes)}`:""}</div>${host?`<div class="host">${esc(host)}</div>`:""}`;
-    return l.url?`<a class="item" href="${esc(l.url)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="item">${inner}</div>`;
+    const title=l.url?`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||host||l.url)}</a>`:esc(l.title);
+    return `<li class="item">
+      <span class="kind ${l.type==="עבודה שלי"?'mine':''}">${esc(l.type)}</span>
+      <div><div class="t">${title}</div>
+        <div class="meta">${esc(courseOf(l))}${l.notes?`. ${esc(l.notes)}`:""}${host?` · <span class="host">${esc(host)}</span>`:""}</div></div>
+    </li>`;
   }).join("");
 }
 
 /* ===== אירועים ===== */
 document.addEventListener("click",e=>{
-  const f=e.target.closest(".folder"); if(f){ courseFilter=f.dataset.course; renderLibrary(); return; }
-  const b=e.target.closest(".chip"); if(!b) return;
-  if(b.dataset.f){ taskFilter=b.dataset.f; b.parentNode.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); renderTasks(); }
-  if(b.dataset.s){ sem=b.dataset.s; renderSchedule(); }
-  if(b.dataset.t){ typeFilter=b.dataset.t; renderLibrary(); }
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.course!==undefined){ courseFilter=b.dataset.course; renderLibrary(); }
+  else if(b.dataset.f){ taskFilter=b.dataset.f; renderTasks(); }
+  else if(b.dataset.s){ sem=b.dataset.s; renderSchedule(); }
+  else if(b.dataset.t){ typeFilter=b.dataset.t; renderLibrary(); }
+  else if(b.id==="refresh"){ load(); }
 });
 $("#q").addEventListener("input",e=>{ query=e.target.value; renderLibrary(); });
 
@@ -395,9 +450,9 @@ $("#q").addEventListener("input",e=>{ query=e.target.value; renderLibrary(); });
 sem=currentSem();
 $("#editLink").href=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
 $("#today").textContent=new Date().toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-$("#wave").innerHTML=Array.from({length:14},(_,i)=>`<i style="height:${[30,55,80,100,70,45,85,60,95,50,35,65,40,25][i]}%"></i>`).join("");
+renderSchedule();
 load();
-setInterval(()=>{ renderNow(); renderSchedule(); },60000);
+setInterval(()=>{ renderStatus(); renderSchedule(); },60000);
 </script>
 </body>
 </html>
