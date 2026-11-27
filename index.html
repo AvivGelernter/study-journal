@@ -54,7 +54,14 @@
   .strip .hot{color:var(--stamp)}
 
   /* ===== כותרת ===== */
-  header{display:grid;grid-template-columns:1fr auto;gap:8px 32px;align-items:end;padding:40px 0 28px;position:relative}
+  header{display:grid;grid-template-columns:1fr auto auto;gap:8px 40px;align-items:end;padding:40px 0 28px;position:relative}
+  .print{width:290px;background:#f3f1e8;padding:10px 10px 30px;transform:rotate(-2.5deg);position:relative;margin-bottom:-24px;z-index:2;
+    box-shadow:0 2px 0 rgba(0,0,0,.06),0 16px 24px -14px rgba(0,0,0,.6)}
+  .print img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:contrast(1.06) saturate(.82) sepia(.1)}
+  .print::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:26px;margin-left:-45px;transform:rotate(3deg);
+    background:rgba(233,230,214,.72);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .print figcaption{position:absolute;bottom:7px;left:10px;right:10px;display:flex;justify-content:space-between;font-family:var(--type);font-size:.72rem;color:var(--ink2)}
+  .print .stampd{position:absolute;bottom:40px;right:18px;font-size:.85rem}
   h1{font-family:var(--display);font-weight:700;font-size:clamp(4.2rem,11vw,7.5rem);line-height:.78;margin:0;letter-spacing:-.01em}
   h1 .thin{font-weight:400;color:var(--teal)}
   .caption{font-family:var(--type);font-size:.85rem;color:var(--ink2);margin-top:14px;max-width:34ch}
@@ -73,7 +80,8 @@
     border:6px solid var(--neg);background:var(--neg2)}
   .frame::before{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.85}
   .frame:nth-child(1)::before{background:radial-gradient(circle at 110% -10%,rgba(255,96,20,.75),transparent 45%)}
-  .frame:nth-child(2)::before{background:radial-gradient(circle at -15% 120%,rgba(62,140,128,.6),transparent 50%)}
+  .frame:nth-child(2){background:linear-gradient(0deg,rgba(18,20,19,.88) 12%,rgba(18,20,19,.05) 70%),url("turbine.jpg") center 30%/cover}
+  .frame:nth-child(2)::before{background:radial-gradient(circle at -15% 120%,rgba(62,140,128,.45),transparent 50%)}
   .frame:nth-child(3)::before{background:linear-gradient(100deg,transparent 60%,rgba(255,60,30,.35) 80%,rgba(255,190,90,.5))}
   .frame .lbl{font-family:var(--type);font-size:.8rem;color:#a7a491;letter-spacing:.04em}
   .frame .big{font-family:var(--display);font-size:2.9rem;line-height:.9;margin-top:10px;position:relative}
@@ -168,6 +176,7 @@
     .strip{margin:0 -16px;padding:0 20px;height:48px;font-size:.62rem}
     .strip .opt{display:none}
     header{grid-template-columns:1fr;padding-top:28px}
+    .print{width:min(78%,300px);margin:18px auto 8px;justify-self:center}
     .side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
     .contact{grid-template-columns:1fr;padding:10px;margin-bottom:52px}
     .frame{min-height:0;padding-bottom:40px}
@@ -205,6 +214,11 @@
       <h1>יומן<br><span class="thin">לימודים</span></h1>
       <p class="caption">גליל מספר 2. שנה ב׳, תשפ״ז. נמצא בארכיון של מחלקה למוזיקה חדשה.</p>
     </div>
+    <figure class="print">
+      <img src="alley.jpg" alt="סמטה עם מרפסת בטון תלויה, כיסאות וחוטי חשמל סבוכים">
+      <span class="stampd" id="printStamp"></span>
+      <figcaption><span>DSCF0005</span><span>צולם על ידי אביב</span></figcaption>
+    </figure>
     <div class="side">
       <span class="datestamp stampd" id="stamp"></span>
       <div class="tools">
@@ -500,6 +514,7 @@ $("#editLink").href=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
 $("#stamp").textContent=camDate(now0);
 $("#stripDate").textContent=camDate(now0);
 $("#footStamp").textContent=camDate(now0);
+$("#printStamp").textContent=camDate(now0);
 renderSchedule();
 load();
 setInterval(()=>{ renderStatus(); renderSchedule(); },60000);
