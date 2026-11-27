@@ -93,7 +93,7 @@
   .task.done .what b{text-decoration:line-through;color:var(--ink3);font-weight:400}
   .empty{color:var(--ink2);padding:18px 0;border-bottom:1px solid var(--line);font-size:.9rem}
 
-  /* לוח שידורים */
+  /* מערכת שעות */
   .sched{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
   .slot{display:grid;grid-template-columns:8rem 1fr auto;gap:4px 20px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
   .slot .t{font-size:.95rem;font-weight:500;direction:ltr;text-align:right;unicode-bidi:isolate}
@@ -172,7 +172,7 @@
 </svg>
 
 <nav class="top" aria-label="ניווט">
-  <div class="links"><a href="#deadlines-h">הגשות</a><a href="#sched-h">לוח שידורים</a><a href="#archive-h">ארכיון</a><a id="editLink" target="_blank" rel="noopener">עריכה בגיליון</a></div>
+  <div class="links"><a href="#deadlines-h">הגשות</a><a href="#sched-h">מערכת שעות</a><a href="#archive-h">ארכיון</a><a id="editLink" target="_blank" rel="noopener">עריכה בגיליון</a></div>
   <div class="logo">יומן לימודים</div>
   <div class="end"><span class="date" id="today"></span><button class="btn" id="refresh" type="button"><svg class="i"><use href="#i-refresh"/></svg>רענון</button></div>
 </nav>
@@ -208,7 +208,7 @@
 
 <section aria-labelledby="sched-h">
   <div class="sh">
-    <h3 class="hd" id="sched-h">לוח שידורים<small>שנה ב׳, תשפ״ז</small></h3>
+    <h3 class="hd" id="sched-h">מערכת שעות<small>שנה ב׳, תשפ״ז</small></h3>
     <div class="tabs" role="group" aria-label="סמסטר">
       <button type="button" data-s="א" aria-pressed="false">סמסטר א׳</button>
       <button type="button" data-s="ב" aria-pressed="false">סמסטר ב׳</button>
@@ -231,11 +231,11 @@
   <span class="credits">צילומים: אביב (סמטה, טורבינה). מארכיון Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Abandoned_Soviet_era_resort_on_the_shore_of_Lake_Sevan._Armenia_-_2002.jpg" target="_blank" rel="noopener">lelebella</a> (CC BY 2.0), <a href="https://commons.wikimedia.org/wiki/File:Abandoned_Soviet-Era_Hotel_in_Arzakan,_Armenia.jpg" target="_blank" rel="noopener">Narek Avetisyan</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Irbene_abandoned_house.jpg" target="_blank" rel="noopener">Tiia Monto</a> (CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:Interior_6_-_abandoned_Soviet_administration,_Sukhumi.jpg" target="_blank" rel="noopener">Interlaker</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Abandoned_%E2%80%9CTbilisi%E2%80%9D_hotel_building_in_Borjomi,_Georgia_01.jpg" target="_blank" rel="noopener">FingerWiki</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Every_village_has_one....._abandoned_Soviet_era_factory,_Lithuania,_Sept._2008_-_Flickr_-_PhillipC.jpg" target="_blank" rel="noopener">Phillip Capper</a> (CC BY 2.0).</span></footer>
 
 <div class="onair" role="region" aria-label="עכשיו">
-  <button class="play" type="button" id="playBtn" aria-label="קפוץ ללוח של היום"><svg class="i"><use href="#i-play"/></svg></button>
+  <button class="play" type="button" id="playBtn" aria-label="קפוץ למערכת השעות"><svg class="i"><use href="#i-play"/></svg></button>
   <div class="txt"><div class="lbl" id="airLbl">ON AIR · מוסררה</div><div class="now" id="airNow"></div></div>
   <div class="acts">
     <a href="#deadlines-h" class="hide-m">הגשות פתוחות <span class="n" id="airCount">0</span></a>
-    <a href="#sched-h">● לוח היום</a>
+    <a href="#sched-h">מערכת שעות</a>
   </div>
 </div>
 
@@ -374,11 +374,11 @@ function renderHero(){
   const n=first?Math.round((first.date-startOfDay(now))/864e5):null;
   const cards=[
     live
-      ? {k:'<span class="kicker live">● עכשיו בשיעור</span>',h:live.name,p:`עד ${live.end}`,c:[live.lect,live.room],href:"#sched-h",b:"ללוח של היום"}
-      : {k:'<span class="kicker">עכשיו</span>',h:"אין שיעור",p:today.length?`היום יש ${today.length===1?"שיעור אחד":today.length+" שיעורים"}.`:"אין לימודים היום. זמן לצאת לצלם.",c:[],href:"#sched-h",b:"ללוח שידורים"},
+      ? {k:'<span class="kicker live">● עכשיו בשיעור</span>',h:live.name,p:`עד ${live.end}`,c:[live.lect,live.room],href:"#sched-h",b:"למערכת השעות"}
+      : {k:'<span class="kicker">עכשיו</span>',h:"אין שיעור",p:today.length?`היום יש ${today.length===1?"שיעור אחד":today.length+" שיעורים"}.`:"אין לימודים היום. זמן לצאת לצלם.",c:[],href:"#sched-h",b:"למערכת השעות"},
     next
-      ? {k:'<span class="kicker">השיעור הבא</span>',h:next.name,p:`${next.when} ב־${next.start}`,c:[next.lect,next.room],href:"#sched-h",b:"ללוח שידורים"}
-      : {k:'<span class="kicker">השיעור הבא</span>',h:"אין שיעורים קרובים",p:"",c:[],href:"#sched-h",b:"ללוח שידורים"},
+      ? {k:'<span class="kicker">השיעור הבא</span>',h:next.name,p:`${next.when} ב־${next.start}`,c:[next.lect,next.room],href:"#sched-h",b:"למערכת השעות"}
+      : {k:'<span class="kicker">השיעור הבא</span>',h:"אין שיעורים קרובים",p:"",c:[],href:"#sched-h",b:"למערכת השעות"},
     first
       ? {k:'<span class="kicker">ההגשה הקרובה</span>',h:first.title,p:`${leftText(n)} · ${fmtDate(first.date)}`,c:[first.course],href:first.url||"#deadlines-h",b:first.url?"לפתוח":"לכל ההגשות"}
       : {k:'<span class="kicker">ההגשה הקרובה</span>',h:"אין הגשות פתוחות",p:"מטלה חדשה מוסיפים בלשונית ״מטלות״ בגיליון.",c:[],href:"#deadlines-h",b:"להגשות"}
